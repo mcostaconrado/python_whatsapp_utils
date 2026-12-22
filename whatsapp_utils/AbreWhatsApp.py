@@ -18,13 +18,19 @@ def abrir_whatsapp(
     nome_pasta_perfil: str = "WhatsAppWeb_Profile",
     timeout_global_seg: int = 600,
     timeout_navegador_seg: int = 180,
+    user_data_dir: str | Path | None = None,
 ) -> tuple[BrowserContext, Page]:
     """
     Abre o WhatsApp Web no Edge usando um perfil persistente e aguarda
     até detectar sessão ativa ou tela de QR Code (desconectado).
+
+    user_data_dir: Edge user-data folder that holds the logged-in profile.
+    Optional: when omitted, "Resources" in the current folder is used (original behaviour).
     """
     inicio = time.monotonic()
-    user_data_dir = Path().resolve() / "Resources"
+    if user_data_dir is None:
+        user_data_dir = Path().resolve() / "Resources"
+    user_data_dir = Path(user_data_dir)
 
     url = "https://web.whatsapp.com/"
 
