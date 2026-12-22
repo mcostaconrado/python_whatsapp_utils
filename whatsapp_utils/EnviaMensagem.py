@@ -9,6 +9,9 @@ logger = logging.getLogger(__name__)
 
 EXTENSOES_IMAGEM = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tiff"}
 
+# Send button name in both WhatsApp Web languages (the UI follows the browser language)
+NOME_BOTAO_ENVIAR = re.compile(r"^(Enviar|Send)$", re.IGNORECASE)
+
 def enviar_mensagem(
     page: Page,
     mensagem: str = "",
@@ -93,7 +96,7 @@ def enviar_mensagem(
     if anexos: 
         page.get_by_test_id("preview-txt").press("Enter")
     else:
-        page.get_by_role("button", name="Enviar").click()
+        page.get_by_role("button", name=NOME_BOTAO_ENVIAR).click()
 
     # 5. Aguarda o ícone 'Pendente' desaparecer
     icone_pendente = page.locator('span[aria-label*="Pendente"], span[aria-label*="Pending"]')

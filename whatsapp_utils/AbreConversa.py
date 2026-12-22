@@ -112,7 +112,7 @@ def abrir_conversa_(
 import logging
 import re
 import time
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, expect, TimeoutError as PlaywrightTimeoutError
 
 logger = logging.getLogger(__name__)
 
@@ -181,8 +181,18 @@ def abrir_conversa(
         caixa_pesquisa.fill(nome_conversa)
         expect(caixa_pesquisa).to_have_value(nome_conversa, timeout=3000)
 
-        # 4. Aguarda o resultado aparecer em #pane-side e clica nele
-        if resultado_pesquisa.is_visible(timeout=3000):
-            resultado_pesquisa.click()
-        else:
+        # 4. Waits up to 3 s for the result in #pane-side and clicks it.
+        #    (is_visible(timeout=...) does not wait: Playwright ignores that timeout.)
+        try:
+            resultado_pesquisa.wait_for(state="visible", timeout=3000)
+        except PlaywrightTimeoutError:
             raise BusinessRuleException(f"O usuário não tem acesso à conversa {nome_conversa}")
+        resultado_pesquisa.click()
+
+        # 5. Waits for the chat to open before checking again. Filling the search box again
+        #    while the chat is opening sends the text to the message box (WhatsApp moves the
+        #    focus there), which left the chat name as a draft.
+        try:
+            cabecalho_conversa.wait_for(state="visible", timeout=5000)
+        except PlaywrightTimeoutError:
+            logger.debug("Conversa %s ainda não abriu; tentando novamente.", nome_conversa)
