@@ -55,6 +55,9 @@ class FakeLocator:
     def is_visible(self, timeout=None):
         return self._visible()
 
+    def or_(self, other):
+        return FakeLocator(lambda: self._visible() or other._visible())
+
 
 class FakePage:
     def __init__(self, logged_in_after_checks):
@@ -68,8 +71,11 @@ class FakePage:
         self.checks += 1
         return self.logged_in_after_checks is not None and self.checks > self.logged_in_after_checks
 
+    def get_by_test_id(self, test_id):  # "link-device-qr-code": QR code screen, any language
+        return FakeLocator(lambda: not self._logged_in())
+
     def locator(self, selector):
-        if selector == "#app div":  # QR code screen
+        if selector == "#app div":  # QR code screen (text)
             return FakeLocator(lambda: not self._logged_in())
         return FakeLocator(lambda: self.logged_in_after_checks is not None
                            and self.checks > self.logged_in_after_checks)

@@ -98,9 +98,12 @@ def _abrir_contexto(playwright, user_data_dir: Path, nome_pasta_perfil: str, tim
 
 
 def _seletores(page):
-    """(QR code screen = disconnected, chat list = logged in). Selectors translated from the .xaml."""
-    seletor_desconectado = page.locator("#app div").filter(
-        has_text=re.compile(r"^(Scan to log in|Escaneie para entrar)$")
+    """
+    (QR code screen = disconnected, chat list = logged in). Selectors translated from the .xaml.
+    The QR code is recognised in Portuguese and English, and by its language-independent test id.
+    """
+    seletor_desconectado = page.get_by_test_id("link-device-qr-code").or_(
+        page.locator("#app div").filter(has_text=re.compile(r"^(Scan to log in|Escaneie para entrar)$"))
     )
     seletor_logado = page.locator('span[aria-label="WhatsApp"]').first
     return seletor_desconectado, seletor_logado
